@@ -79,7 +79,7 @@ main{max-width:960px;margin:0 auto;padding:16px;display:grid;gap:14px}
 .sh .th{font-size:14px;font-weight:700;margin-top:2px}
 .sh dl{display:flex;gap:18px;margin:0 0 0 auto;flex:none}.sh dt{font-size:11px;color:#667}.sh dd{margin:0;font-weight:700;font-size:15px}
 .bd{display:grid;grid-template-columns:var(--cw) minmax(0,1fr);gap:20px;align-items:start}
-.cc svg{display:block;width:100%;height:auto;border-radius:4px}
+.cc svg{display:block;width:100%;height:auto;max-height:650px;border-radius:4px}
 .tx{font-size:14px;line-height:1.6}
 .tx h4{margin:0 0 6px;font-size:14px;font-weight:900}
 .org4 h4{color:#13284b;border-bottom:2px solid #13284b;padding-bottom:2px}
@@ -88,25 +88,11 @@ main{max-width:960px;margin:0 auto;padding:16px;display:grid;gap:14px}
 .kf{margin-top:14px}.kf h4{background:#000;color:#fff;padding:4px 10px;letter-spacing:.04em}
 .gp{margin-top:14px;border-top:1px dashed #9aa6b8;padding-top:8px;font-size:13.5px}.gp b{color:#13284b}
 
-/* ===== 4メニュー1枚 ===== */
-.pg.q4{padding:20px 30px}
-.q4h{display:flex;align-items:center;gap:26px;height:66px;margin-bottom:6px;padding:0 20px}
-.q4h img{max-height:62px;max-width:170px;object-fit:contain}
-.q4h .dt{font-size:30px;color:#333}
-.q4h .tm{margin-left:auto;font-size:28px;color:#333}
-.q4g{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;height:682px}
-.qd{position:relative;overflow:hidden;padding:12px 18px}
-.qd:nth-child(odd){border-right:2px dotted #666}
-.qd:nth-child(-n+2){border-bottom:2px dotted #666}
-.qd-in{transform-origin:0 0}
-.ql{display:inline-block;background:#fff46a;font-size:30px;line-height:1.25;padding:0 6px;margin-bottom:12px;color:#111}
-.qb{display:grid;grid-template-columns:minmax(0,1fr) 40%;gap:14px;align-items:start}
-.qt{font-size:16px;line-height:1.75;color:#333}
-.qt p{margin:0}.qt .nm{font-size:17px;margin-bottom:6px}.qg+.qg{margin-top:12px}
-.qc svg{display:block;width:100%;height:auto;max-height:228px}
-.qk{color:#e33fc4;font-size:18px;margin-top:12px}
-.filebtn{display:inline-flex!important;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)!important;font-size:15px!important;margin:0 8px 0 0!important;cursor:pointer}
-.logoPrev{height:40px;max-width:120px;object-fit:contain;margin-right:8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+/* ===== 4メニュー1枚（通常の資料を縮小して2×2に並べる） ===== */
+.pg.q4{padding:0;display:grid;grid-template-columns:561.5px 561.5px;grid-template-rows:397px 397px}
+.qcell{width:561.5px;height:397px;overflow:hidden}
+.qcell>.pg{transform:scale(.5);transform-origin:0 0}
+.qcell:nth-child(odd){border-right:1px solid #c8ced8}.qcell:nth-child(-n+2){border-bottom:1px solid #c8ced8}
 
 @media(max-width:640px){.g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.top b{font-size:15px}}
 </style>
@@ -127,11 +113,7 @@ main{max-width:960px;margin:0 auto;padding:16px;display:grid;gap:14px}
   <section class="card">
     <h2>資料の形式</h2>
     <div class="seg" data-gseg="mode"><button data-v="quad">4メニューを1枚に</button><button data-v="single">1メニューを1枚に</button></div>
-    <div id="qOpts">
-      <div class="g2"><label>日付<input data-g="date" placeholder="例：[水12/2 月12/7]"></label><label>全体テーマ<input data-g="theme" placeholder="例：選択肢を奪う守備"></label></div>
-      <div class="opts"><label class="filebtn">ロゴ画像を選ぶ<input type="file" id="logoIn" accept="image/*" hidden></label><img id="logoPrev" class="logoPrev hide" alt="ロゴ"><button id="logoDel" class="hide">ロゴを外す</button></div>
-      <p class="hint">メニュー1〜4が1枚目、5〜8が2枚目…になります。各メニューの「方法・ルール・オプション」が説明文に、KEY FACTORがピンクの一言になります。</p>
-    </div>
+    <p class="hint">「4メニューを1枚に」では、メニュー1〜4が1枚目、5〜8が2枚目…になります。</p>
   </section>
 
   <section class="card">
@@ -220,7 +202,7 @@ let D=null;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(D&&D.court)D={slides:[D],cur:0};
 if(!D||!Array.isArray(D.slides)||!D.slides.length)D={slides:[sample()],cur:0};
 if(!(D.cur>=0&&D.cur<D.slides.length))D.cur=0;
-D.sheet=Object.assign({mode:'quad',date:'',theme:'',logo:''},D.sheet||{});
+D.sheet=Object.assign({mode:'quad'},D.sheet||{});
 let S=D.slides[D.cur];
 let sel=null;
 let svT;const save=()=>{clearTimeout(svT);svT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(D));$('saved').textContent='自動保存済み'}catch(e){$('saved').textContent=''}},300)};
@@ -313,13 +295,9 @@ document.addEventListener('keydown',e=>{const typing=/INPUT|TEXTAREA|SELECT/.tes
 function fillForm(){document.querySelectorAll('[data-k]').forEach(el=>{const v=getP(S,el.dataset.k);if(el.type==='checkbox')el.checked=!!v;else el.value=v??''});
   document.querySelectorAll('[data-seg]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===getP(S,s.dataset.seg))));
   $('cDims').classList.toggle('hide',S.court.type!=='custom');
-  document.querySelectorAll('[data-g]').forEach(el=>el.value=D.sheet[el.dataset.g]||'');
   document.querySelectorAll('[data-gseg] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===D.sheet.mode));
-  $('qOpts').classList.toggle('hide',D.sheet.mode!=='quad');
-  $('logoPrev').classList.toggle('hide',!D.sheet.logo);$('logoDel').classList.toggle('hide',!D.sheet.logo);if(D.sheet.logo)$('logoPrev').src=D.sheet.logo;
   drawSel()}
 function onField(e){const el=e.target;
-  if(el.dataset.g){edit();D.sheet[el.dataset.g]=el.value;drawPrev();save();return}
   if(!el.dataset.k)return;const k=el.dataset.k;
   let val=el.type==='checkbox'?el.checked:(el.type==='range'||el.type==='number')?+el.value:el.value;
   if((k==='court.cl'||k==='court.cw')&&!(val>=5&&val<=150))return;
@@ -329,11 +307,6 @@ function onField(e){const el=e.target;
 document.querySelector('main').addEventListener('input',onField);
 document.querySelectorAll('[data-seg]').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;snap();setP(S,s.dataset.seg,b.dataset.v);fillForm();update()}));
 document.querySelector('[data-gseg]').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;snap();D.sheet.mode=b.dataset.v;fillForm();drawPrev();save()});
-$('logoIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();
-  r.onload=()=>{const im=new Image();im.onload=()=>{const z=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*z);c.height=Math.round(im.height*z);
-    c.getContext('2d').drawImage(im,0,0,c.width,c.height);snap();D.sheet.logo=c.toDataURL('image/png');fillForm();drawPrev();save()};
-    im.onerror=()=>toast('画像を読み込めませんでした');im.src=r.result};r.readAsDataURL(f)});
-$('logoDel').onclick=()=>{snap();D.sheet.logo='';fillForm();drawPrev();save()};
 
 /* ---------- 資料 ---------- */
 const lines=t=>String(t||'').split('\n').map(s=>s.replace(/^\s*[・\-\*•]\s*/,'').trim()).filter(Boolean);
@@ -350,17 +323,12 @@ function pageHtml(S){
 const AV=794-56,IW=1059;
 function fit(pg){const inn=pg.querySelector('.pg-in');inn.style.transform='';inn.style.width='';let s=1;
   for(let i=0;i<6;i++){const h=inn.offsetHeight*s;if(h<=AV+.5)break;s=s*AV/h*.995;inn.style.width=(IW/s)+'px';inn.style.transform=`scale(${s})`}}
-function quadHtml(list){const sh=D.sheet;
-  const q=m=>{if(!m)return'<div class="qd"></div>';
-    const gs=[m.org.how,m.org.rule,m.org.opt].map(lines).filter(l=>l.length),lbl=[m.cat,m.time&&`${m.time}m`].filter(Boolean).join(' ');
-    return`<div class="qd"><div class="qd-in">${lbl?`<div class="ql">${esc(lbl)}</div>`:''}<div class="qb"><div class="qt">${m.name?`<p class="nm">■${esc(m.name)}</p>`:''}${gs.map(g=>`<div class="qg">${g.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`).join('')}</div>${m.objs.length?`<div class="qc">${courtSvg(m,false)}</div>`:''}</div>${lines(m.kf).map(l=>`<div class="qk">「${esc(l)}」</div>`).join('')}</div></div>`};
-  return`<div class="pg q4"><header class="q4h">${sh.logo?`<img src="${esc(sh.logo)}" alt="">`:''}${sh.date?`<span class="dt">${esc(sh.date)}</span>`:''}${sh.theme?`<span class="tm">「${esc(sh.theme)}」</span>`:''}</header><div class="q4g">${[0,1,2,3].map(i=>q(list[i])).join('')}</div></div>`}
-function fitQ(pg){pg.querySelectorAll('.qd-in').forEach(inn=>{const p=inn.parentElement,W=p.clientWidth-36,AH=p.clientHeight-24;inn.style.transform='';inn.style.width=W+'px';let s=1;
-  for(let i=0;i<6;i++){const h=inn.offsetHeight*s;if(h<=AH+.5)break;s=s*AH/h*.995;inn.style.width=(W/s)+'px';inn.style.transform=`scale(${s})`}})}
+function quadHtml(list){return`<div class="pg q4">${[0,1,2,3].map(i=>`<div class="qcell">${list[i]?pageHtml(list[i]):''}</div>`).join('')}</div>`}
+function fitQ(pg){pg.querySelectorAll('.qcell>.pg').forEach(fit)}
 const fitAny=pg=>pg.classList.contains('q4')?fitQ(pg):fit(pg);
 const quad=()=>D.sheet.mode==='quad',grp=()=>Math.floor(D.cur/4),nGrp=()=>Math.ceil(D.slides.length/4);
+const grpList=g=>D.slides.slice(g*4,g*4+4);
 const curHtml=()=>quad()?quadHtml(D.slides.slice(grp()*4,grp()*4+4)):pageHtml(S);
-const allHtml=()=>quad()?Array.from({length:nGrp()},(_,g)=>quadHtml(D.slides.slice(g*4,g*4+4))):D.slides.map(pageHtml);
 function setPgNo(){$('pgNo').textContent=quad()?`　${grp()+1} / ${nGrp()}枚目（メニュー${grp()*4+1}〜${Math.min(D.slides.length,grp()*4+4)}）`:`　${D.cur+1} / ${D.slides.length}枚目`}
 function drawPrev(){const b=$('prevBox');b.innerHTML=curHtml();const pg=b.firstChild;fitAny(pg);const z=b.clientWidth/1123;pg.style.transform=`scale(${z})`;b.style.height=(794*z)+'px';setPgNo()}
 function update(court=true){if(court)drawCourt();drawPrev();thumb();save()}
@@ -388,14 +356,18 @@ async function capture(list){
   const pgs=[...host.children];pgs.forEach(fitAny);const out=[];
   try{for(const pg of pgs)out.push(await html2canvas(pg,{scale:2.5,backgroundColor:'#ffffff',scrollX:0,scrollY:-window.scrollY,windowWidth:1400,logging:false}))}finally{host.remove()}
   return out}
-const fname=()=>(quad()?[D.sheet.theme||'トレーニング',`${grp()+1}枚目`]:[S.cat,S.name||'トレーニング']).join('_').replace(/[\\/:*?"<>|\s]+/g,'_');
+const fname=()=>(quad()?['トレーニングメニュー',`${grp()+1}枚目`]:[S.cat,S.name||'トレーニング']).join('_').replace(/[\\/:*?"<>|\s]+/g,'_');
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+function compose(cs){const w=cs[0].width,h=cs[0].height,o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,w,h);cs.forEach((c,i)=>x.drawImage(c,(i%2)*w/2,Math.floor(i/2)*h/2,w/2,h/2));
+  x.strokeStyle='#c8ced8';x.lineWidth=Math.max(2,w/1123);x.beginPath();x.moveTo(w/2,0);x.lineTo(w/2,h);x.moveTo(0,h/2);x.lineTo(w,h/2);x.stroke();return o}
+async function sheets(groups){const out=[];for(const g of groups){const cs=await capture(g.map(pageHtml));out.push(quad()?compose(cs):cs[0])}return out}
 async function run(btn,fn){const t=btn.textContent;btn.disabled=true;btn.textContent='作成中…';try{await fn()}catch(e){console.error(e);toast('保存できませんでした。通信状態を確認してもう一度お試しください')}finally{btn.disabled=false;btn.textContent=t}}
-const pdfOut=e=>run(e.currentTarget,async()=>{const cs=await capture(allHtml());if(!window.jspdf)await loadS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+const pdfOut=e=>run(e.currentTarget,async()=>{const cs=await sheets(quad()?Array.from({length:nGrp()},(_,g)=>grpList(g)):D.slides.map(m=>[m]));if(!window.jspdf)await loadS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
   const pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});cs.forEach((c,i)=>{if(i)pdf.addPage('a4','landscape');pdf.addImage(c.toDataURL('image/jpeg',.93),'JPEG',0,0,297,210)});
   pdf.save(`トレーニングメニュー_${new Date().toISOString().slice(0,10)}.pdf`);toast(`${cs.length}枚を1つのPDFにしました`)});
 $('outPdf').onclick=pdfOut;$('topPdf').onclick=pdfOut;
-$('outPng').onclick=e=>run(e.currentTarget,async()=>{const[c]=await capture([curHtml()]),b=await new Promise(r=>c.toBlob(r,'image/png'));download(b,fname()+'.png');toast('画像を保存しました')});
+$('outPng').onclick=e=>run(e.currentTarget,async()=>{const[c]=await sheets([quad()?grpList(grp()):[S]]),b=await new Promise(r=>c.toBlob(r,'image/png'));download(b,fname()+'.png');toast('画像を保存しました')});
 $('toPrev').onclick=()=>$('prevCard').scrollIntoView({behavior:'smooth'});
 
 let rzT;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(drawPrev,120)});
